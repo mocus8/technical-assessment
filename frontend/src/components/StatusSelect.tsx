@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { CONTACT_STATUSES } from '../types/contact'
 import type { ContactStatus } from '../types/contact'
 
@@ -9,6 +9,8 @@ type StatusSelectProps = {
 }
 
 function StatusSelect({ value, showAll = true, onChange }: StatusSelectProps) {
+  const selectRef = useRef<HTMLDivElement>(null)
+
   const [isOpen, setIsOpen] = useState(false)
   const [search, setSearch] = useState('')
 
@@ -22,8 +24,28 @@ function StatusSelect({ value, showAll = true, onChange }: StatusSelectProps) {
     setSearch('')
   }
 
+  useEffect(() => {
+    if (!isOpen) return
+  
+    function handleOutsideClick(event: PointerEvent) {
+      if (
+        event.target instanceof Node &&
+        !selectRef.current?.contains(event.target)
+      ) {
+        setIsOpen(false)
+        setSearch('')
+      }
+    }
+  
+    document.addEventListener('pointerdown', handleOutsideClick)
+  
+    return () => {
+      document.removeEventListener('pointerdown', handleOutsideClick)
+    }
+  }, [isOpen])
+
   return (
-    <div className="status-select">
+    <div className="status-select" ref={selectRef}>
       <button
         type="button"
         className="status-pill"
