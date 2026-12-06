@@ -3,6 +3,8 @@ import { contacts } from './data/contacts.js'
 import { contactSchema } from './schemas/contactSchema.js'
 
 const app = express()
+app.disable('x-powered-by')
+
 const PORT = 3001
 
 app.use(express.json())
