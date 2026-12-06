@@ -11,4 +11,11 @@ export const contactSchema = z.object({
   status: z.enum(CONTACT_STATUSES),
 })
 
+export const contactDraftSchema = z.object({
+    fullName: z.string(),
+    company: z.string(),
+    email: z.string(),
+    status: z.enum(CONTACT_STATUSES),
+  })
+
 export type ContactFormData = z.infer<typeof contactSchema>

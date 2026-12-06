@@ -1,6 +1,7 @@
-import { useForm, Controller } from 'react-hook-form'
+import { useState, useEffect } from 'react'
+import { useForm, Controller, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { contactSchema } from '../schemas/contactSchema'
+import { contactSchema, contactDraftSchema } from '../schemas/contactSchema'
 import type { ContactFormData } from '../schemas/contactSchema'
 import type { Contact } from '../types/contact'
 import StatusSelect from './StatusSelect'
@@ -10,7 +11,33 @@ type ContactFormProps = {
     readonly onSave: (data: ContactFormData) => void
 }
 
+function readDraft(key: string): ContactFormData | null {
+    try {
+        const saved = localStorage.getItem(key)
+
+        if (!saved) return null
+
+        const result = contactDraftSchema.safeParse(JSON.parse(saved))
+
+        return result.success ? result.data : null
+    } catch {
+        return null
+    }
+}
+
 function ContactForm({ contact, onSave }: ContactFormProps) {
+  const draftKey = `contact-draft:${contact?.id ?? 'new'}`
+
+  const initialValues: ContactFormData = {
+      fullName: contact?.fullName ?? '',
+      company: contact?.company ?? '',
+      email: contact?.email ?? '',
+      status: contact?.status ?? 'new',
+  }
+
+  const [restoredDraft] = useState(() => readDraft(draftKey))
+  const [showRestored, setShowRestored] = useState(restoredDraft !== null)
+
   const {
     register,
     handleSubmit,
@@ -19,23 +46,51 @@ function ContactForm({ contact, onSave }: ContactFormProps) {
     formState: { errors },
   } = useForm<ContactFormData>({
     resolver: zodResolver(contactSchema),
-    defaultValues: {
-        fullName: contact?.fullName ?? '',
-        company: contact?.company ?? '',
-        email: contact?.email ?? '',
-        status: contact?.status ?? 'new',
-    },
+    defaultValues: restoredDraft ?? initialValues,
   })
+
+  const [fullName, company, email, status] = useWatch({
+    control,
+    name: ['fullName', 'company', 'email', 'status'],
+  })
+  
+  const draftJson = JSON.stringify({ fullName, company, email, status })
+  const initialJson = JSON.stringify(initialValues)
+  
+  useEffect(() => {
+    if (draftJson === initialJson) {
+      localStorage.removeItem(draftKey)
+    } else {
+      localStorage.setItem(draftKey, draftJson)
+    }
+  }, [draftJson, initialJson, draftKey])
+
+  function clearDraft() {
+    localStorage.removeItem(draftKey)
+    setShowRestored(false)
+    reset(initialValues)
+  }
 
   return (
     <form
       className="contact-form"
       onSubmit={handleSubmit(data => {
         onSave(data)
+        localStorage.removeItem(draftKey)
+        setShowRestored(false)
         reset(data)
       })}
       noValidate
     >
+        {showRestored && (
+        <div className="draft-banner">
+            <span>Восстановлены несохранённые данные</span>
+            <button type="button" onClick={clearDraft}>
+            Очистить
+            </button>
+        </div>
+        )}
+
       <label>
         <span>ФИО</span>
         <input {...register('fullName')} />
@@ -72,7 +127,7 @@ function ContactForm({ contact, onSave }: ContactFormProps) {
       </div>
 
       <button type="submit">Сохранить</button>
-      <button type="button" onClick={() => reset()}>
+      <button type="button" onClick={clearDraft}>
         Отмена
       </button>
     </form>
