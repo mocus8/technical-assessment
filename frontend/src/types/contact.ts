@@ -1,14 +1,6 @@
-export const CONTACT_STATUSES = [
-  'new',
-  'active',
-  'inactive',
-  'pending',
-  'archived',
-  'blocked',
-  'verified',
-  'potential',
-  'lost',
-] as const
+import { CONTACT_STATUSES } from '../../../shared/contactStatuses.mts'
+
+export { CONTACT_STATUSES }
 
 export type ContactStatus = typeof CONTACT_STATUSES[number]
 

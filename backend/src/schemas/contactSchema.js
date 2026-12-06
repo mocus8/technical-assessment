@@ -1,16 +1,5 @@
 import { z } from 'zod'
-
-const CONTACT_STATUSES = [
-  'new',
-  'active',
-  'inactive',
-  'pending',
-  'archived',
-  'blocked',
-  'verified',
-  'potential',
-  'lost',
-]
+import { CONTACT_STATUSES } from '../../../shared/contactStatuses.mts'
 
 export const contactSchema = z.object({
   fullName: z.string().trim().min(1, 'Введите ФИО'),
