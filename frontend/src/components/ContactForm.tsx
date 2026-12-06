@@ -6,8 +6,8 @@ import type { Contact } from '../types/contact'
 import StatusSelect from './StatusSelect'
 
 type ContactFormProps = {
-  readonly contact: Contact
-  readonly onSave: (data: ContactFormData) => void
+    readonly contact: Contact | undefined
+    readonly onSave: (data: ContactFormData) => void
 }
 
 function ContactForm({ contact, onSave }: ContactFormProps) {
@@ -20,10 +20,10 @@ function ContactForm({ contact, onSave }: ContactFormProps) {
   } = useForm<ContactFormData>({
     resolver: zodResolver(contactSchema),
     defaultValues: {
-      fullName: contact.fullName,
-      company: contact.company,
-      email: contact.email,
-      status: contact.status,
+        fullName: contact?.fullName ?? '',
+        company: contact?.company ?? '',
+        email: contact?.email ?? '',
+        status: contact?.status ?? 'new',
     },
   })
 

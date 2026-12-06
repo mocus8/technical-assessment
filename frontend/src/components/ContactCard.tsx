@@ -4,18 +4,23 @@ import type { ContactFormData } from '.././schemas/contactSchema'
 
 type ContactCardProps = {
     readonly selectedContact: Contact | undefined
+    readonly isCreating: boolean
     readonly onSave: (data: ContactFormData) => void
 }
 
-function ContactCard({ selectedContact, onSave }: ContactCardProps) {
+function ContactCard({
+    selectedContact,
+    isCreating,
+    onSave
+}: ContactCardProps) {
     return (
         <div className="contact-card">
             <h2>Карточка контакта</h2>
 
             <div className="card-content">
-                {selectedContact ? (
+                {selectedContact || isCreating ? (
                     <ContactForm
-                    key={selectedContact.id}
+                    key={selectedContact?.id ?? 'new'}
                     contact={selectedContact}
                     onSave={onSave}
                     />

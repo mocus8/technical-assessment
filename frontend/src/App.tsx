@@ -7,9 +7,11 @@ import type { ContactFormData } from './schemas/contactSchema'
 import StatusSelect from './components/StatusSelect'
 import ContactCard from './components/ContactCard'
 
-function getContactIdFromUrl(): number | null {
+function getContactIdFromUrl(): number | 'new' | null {
   const params = new URLSearchParams(window.location.search)
   const id = params.get('id')
+
+  if (id === 'new') return 'new'
 
   return id === null ? null : Number(id)
 }
@@ -17,7 +19,7 @@ function getContactIdFromUrl(): number | null {
 function App() {
   const [contacts, setContacts] = useState<Contact[]>(mockContacts)
 
-  const [selectedId, setSelectedId] = useState<number | null>(getContactIdFromUrl)
+  const [selectedId, setSelectedId] = useState<number | 'new' | null>(getContactIdFromUrl)
   const selectedContact = contacts.find(contact => contact.id === selectedId)
 
   const [search, setSearch] = useState('')
@@ -46,13 +48,13 @@ function App() {
     }
   }
 
-  function openContact(id: number) {
+  function openContact(id: number | 'new') {
     if (selectedId === id) return
   
     const url = new URL(window.location.href)
     url.searchParams.set('id', String(id))
   
-    if (selectedContact) {
+    if (selectedId !== null) {
       window.history.replaceState(null, '', url)
     } else {
       window.history.pushState(null, '', url)
@@ -62,11 +64,22 @@ function App() {
   }
 
   function handleSave(data: ContactFormData) {
-    setContacts(contacts => contacts.map(contact =>
-      contact.id === selectedId
-        ? { ...contact, ...data }
-        : contact
-    ))
+    if (selectedId === 'new') {
+      const newContact: Contact = {
+        ...data,
+        id: Math.max(0, ...contacts.map(contact => contact.id)) + 1,
+        createdAt: new Date().toISOString().slice(0, 10),
+      }
+  
+      setContacts(current => [...current, newContact])
+      openContact(newContact.id)
+    } else {
+      setContacts(current => current.map(contact =>
+        contact.id === selectedId
+          ? { ...contact, ...data }
+          : contact
+      ))
+    }
   }
 
   const filteredContacts = contacts.filter((contact) => {
@@ -90,7 +103,9 @@ function App() {
     <main className="contacts-page">
       <header className="page-header">
         <h1>Реестр контактов</h1>
-        <button type="button">Добавить контакт</button>
+        <button type="button" onClick={() => openContact('new')}>
+          Добавить контакт
+        </button>
       </header>
 
       <div className="contacts-layout">
@@ -182,6 +197,7 @@ function App() {
 
         <ContactCard
           selectedContact={selectedContact}
+          isCreating={selectedId === 'new'}
           onSave={handleSave}
         />
       </div>
