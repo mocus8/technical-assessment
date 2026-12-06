@@ -100,6 +100,7 @@ button {
 }
 
 .contact-avatar {
+  align-self: flex-start;
   width: 100px;
   height: 100px;
   flex-shrink: 0;
@@ -126,6 +127,7 @@ button {
   background: #f5f6f8;
   color: #333;
   font-size: 12px;
+  font-weight: 600;
   padding: 4px 12px;
   border-radius: 20px;
 }
@@ -204,4 +206,33 @@ button {
 .sort-arrow.desc {
   transform: rotate(0deg);
   opacity: 1;
+}
+
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.contact-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.contact-form small {
+  color: #dc2626;
+}
+
+.contact-form .status-options {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
+.form-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }

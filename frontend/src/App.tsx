@@ -1,16 +1,41 @@
 import './App.css'
 import { mockContacts } from './data/mockContacts'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import type { Contact, ContactStatus } from './types/contact'
 import type { SortField } from './types/sortField'
+import type { ContactFormData } from './schemas/contactSchema'
 import StatusSelect from './components/StatusSelect'
+import ContactCard from './components/ContactCard'
+
+function getContactIdFromUrl(): number | null {
+  const params = new URLSearchParams(window.location.search)
+  const id = params.get('id')
+
+  return id === null ? null : Number(id)
+}
 
 function App() {
-  const [selectedContact, setSelectedContact] = useState<Contact | null>(null)
+  const [contacts, setContacts] = useState<Contact[]>(mockContacts)
+
+  const [selectedId, setSelectedId] = useState<number | null>(getContactIdFromUrl)
+  const selectedContact = contacts.find(contact => contact.id === selectedId)
+
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<ContactStatus | ''>('')
   const [sortField, setSortField] = useState<SortField>('createdAt')
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc')
+
+  useEffect(() => {
+    function handlePopState() {
+      setSelectedId(getContactIdFromUrl())
+    }
+  
+    window.addEventListener('popstate', handlePopState)
+  
+    return () => {
+      window.removeEventListener('popstate', handlePopState)
+    }
+  }, [])
 
   function handleSort(field: SortField) {
     if (sortField === field) {
@@ -21,7 +46,30 @@ function App() {
     }
   }
 
-  const filteredContacts = mockContacts.filter((contact) => {
+  function openContact(id: number) {
+    if (selectedId === id) return
+  
+    const url = new URL(window.location.href)
+    url.searchParams.set('id', String(id))
+  
+    if (selectedContact) {
+      window.history.replaceState(null, '', url)
+    } else {
+      window.history.pushState(null, '', url)
+    }
+  
+    setSelectedId(id)
+  }
+
+  function handleSave(data: ContactFormData) {
+    setContacts(contacts => contacts.map(contact =>
+      contact.id === selectedId
+        ? { ...contact, ...data }
+        : contact
+    ))
+  }
+
+  const filteredContacts = contacts.filter((contact) => {
     const matchesSearch = contact.fullName
       .toLowerCase()
       .includes(search.toLowerCase())
@@ -119,7 +167,7 @@ function App() {
               <tr
                 key={contact.id}
                 className={selectedContact?.id === contact.id ? 'selected-row' : ''}
-                onClick={() => setSelectedContact(contact)}
+                onClick={() => openContact(contact.id)}
               >
                 <td>{index + 1}</td>
                 <td>{contact.fullName}</td>
@@ -132,35 +180,10 @@ function App() {
           </table>
         </section>
 
-        <aside className="contact-card">
-          <h2>Карточка контакта</h2>
-
-          <div className="card-content">
-            {selectedContact ? (
-              <div className="contact-info">
-                <p>ФИО: {selectedContact.fullName}</p>
-                <p>Компания: {selectedContact.company}</p>
-                <p>Email: {selectedContact.email}</p>
-                <p>Статус: {selectedContact.status}</p>
-              </div>
-            ) : (
-              <p className="card-placeholder">
-                Выберите контакт из таблицы
-              </p>
-            )}
-
-            <div className="contact-avatar">
-              <svg
-                viewBox="0 0 24 24"
-                fill="white"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="7" r="5" />
-                <path d="M3 22v-2a9 9 0 0 1 18 0v2z" />
-              </svg>
-            </div>
-          </div>
-        </aside>
+        <ContactCard
+          selectedContact={selectedContact}
+          onSave={handleSave}
+        />
       </div>
     </main>
   )

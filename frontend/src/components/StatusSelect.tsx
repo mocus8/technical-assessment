@@ -4,10 +4,11 @@ import type { ContactStatus } from '../types/contact'
 
 type StatusSelectProps = {
   readonly value: ContactStatus | ''
+  readonly showAll?: boolean
   readonly onChange: (value: ContactStatus | '') => void
 }
 
-function StatusSelect({ value, onChange }: StatusSelectProps) {
+function StatusSelect({ value, showAll = true, onChange }: StatusSelectProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [search, setSearch] = useState('')
 
@@ -47,9 +48,11 @@ function StatusSelect({ value, onChange }: StatusSelectProps) {
             />
            )}
 
-          <button type="button" onClick={() => handleSelect('')}>
-            Все
-          </button>
+            {showAll && (
+                <button type="button" onClick={() => handleSelect('')}>
+                Все
+                </button>
+            )}
 
           {filteredStatuses.map(status => (
             <button
