@@ -5,7 +5,7 @@ import type { ContactFormData } from '.././schemas/contactSchema'
 type ContactCardProps = {
     readonly selectedContact: Contact | undefined
     readonly isCreating: boolean
-    readonly onSave: (data: ContactFormData) => void
+    readonly onSave: (data: ContactFormData) => Promise<void>
 }
 
 function ContactCard({

@@ -8,7 +8,7 @@ import StatusSelect from './StatusSelect'
 
 type ContactFormProps = {
     readonly contact: Contact | undefined
-    readonly onSave: (data: ContactFormData) => void
+    readonly onSave: (data: ContactFormData) => Promise<void>
 }
 
 function readDraft(key: string): ContactFormData | null {
@@ -43,7 +43,8 @@ function ContactForm({ contact, onSave }: ContactFormProps) {
     handleSubmit,
     control,
     reset,
-    formState: { errors },
+    setError,
+    formState: { errors, isSubmitting },
   } = useForm<ContactFormData>({
     resolver: zodResolver(contactSchema),
     defaultValues: restoredDraft ?? initialValues,
@@ -74,11 +75,20 @@ function ContactForm({ contact, onSave }: ContactFormProps) {
   return (
     <form
       className="contact-form"
-      onSubmit={handleSubmit(data => {
-        onSave(data)
-        localStorage.removeItem(draftKey)
-        setShowRestored(false)
-        reset(data)
+      onSubmit={handleSubmit(async data => {
+        try {
+          await onSave(data)
+      
+          localStorage.removeItem(draftKey)
+          setShowRestored(false)
+          reset(data)
+        } catch (error) {
+          setError('root', {
+            message: error instanceof Error
+              ? error.message
+              : 'Ошибка сохранения',
+          })
+        }
       })}
       noValidate
     >
@@ -126,7 +136,12 @@ function ContactForm({ contact, onSave }: ContactFormProps) {
         />
       </div>
 
-      <button type="submit">Сохранить</button>
+      {errors.root && <p>{errors.root.message}</p>}
+
+      <button type="submit" disabled={isSubmitting}>
+        {isSubmitting ? 'Сохранение...' : 'Сохранить'}
+      </button>
+      
       <button type="button" onClick={clearDraft}>
         Отмена
       </button>

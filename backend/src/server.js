@@ -9,12 +9,12 @@ const PORT = 3001
 
 app.use(express.json())
 
-app.get('/api/contacts', (req, res) => {
-  res.json(contacts)
-})
-
 app.listen(PORT, () => {
   console.log(`Server started on http://localhost:${PORT}`)
+})
+
+app.get('/api/contacts', (req, res) => {
+    res.json(contacts)
 })
 
 app.post('/api/contacts', (req, res) => {

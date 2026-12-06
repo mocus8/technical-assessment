@@ -1,5 +1,6 @@
 import './App.css'
-import { mockContacts } from './data/mockContacts'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { getContacts, createContact, updateContact } from './api/contactsApi'
 import { useState, useEffect } from 'react'
 import type { Contact, ContactStatus } from './types/contact'
 import type { SortField } from './types/sortField'
@@ -17,7 +18,35 @@ function getContactIdFromUrl(): number | 'new' | null {
 }
 
 function App() {
-  const [contacts, setContacts] = useState<Contact[]>(mockContacts)
+  const queryClient = useQueryClient()
+
+  const saveMutation = useMutation({
+    mutationFn: ({ id, data }: {
+      id: number | 'new'
+      data: ContactFormData
+    }) => {
+      return id === 'new'
+        ? createContact(data)
+        : updateContact(id, data)
+    },
+
+    onSuccess: (savedContact) => {
+      queryClient.setQueryData<Contact[]>(['contacts'], (current = []) => {
+        const exists = current.some(contact => contact.id === savedContact.id)
+
+        return exists
+          ? current.map(contact =>
+              contact.id === savedContact.id ? savedContact : contact
+            )
+          : [...current, savedContact]
+      })
+    },
+  })
+
+  const { data: contacts = [], isPending, isError } = useQuery({
+    queryKey: ['contacts'],
+    queryFn: getContacts,
+  })
 
   const [selectedId, setSelectedId] = useState<number | 'new' | null>(getContactIdFromUrl)
   const selectedContact = contacts.find(contact => contact.id === selectedId)
@@ -63,22 +92,16 @@ function App() {
     setSelectedId(id)
   }
 
-  function handleSave(data: ContactFormData) {
-    if (selectedId === 'new') {
-      const newContact: Contact = {
-        ...data,
-        id: Math.max(0, ...contacts.map(contact => contact.id)) + 1,
-        createdAt: new Date().toISOString().slice(0, 10),
-      }
+  async function handleSave(data: ContactFormData) {
+    if (selectedId === null) return
   
-      setContacts(current => [...current, newContact])
-      openContact(newContact.id)
-    } else {
-      setContacts(current => current.map(contact =>
-        contact.id === selectedId
-          ? { ...contact, ...data }
-          : contact
-      ))
+    const savedContact = await saveMutation.mutateAsync({
+      id: selectedId,
+      data,
+    })
+  
+    if (selectedId === 'new' && getContactIdFromUrl() === 'new') {
+      openContact(savedContact.id)
     }
   }
 
@@ -118,6 +141,9 @@ function App() {
               onChange={(event) => setSearch(event.target.value)}
             />
           </div>
+
+          {isPending && <p>Загрузка контактов...</p>}
+          {isError && <p>Не удалось загрузить контакты</p>}
 
           <table className="contacts-table">
             <thead>
