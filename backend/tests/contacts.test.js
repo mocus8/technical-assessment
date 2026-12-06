@@ -1,6 +1,7 @@
-import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
+import { after, before, test } from 'node:test'
+
 import app from '../src/app.js'
 
 let server
@@ -14,8 +15,12 @@ before(async () => {
   baseUrl = `http://127.0.0.1:${server.address().port}`
 })
 
-after(() => {
-  return new Promise(resolve => server.close(resolve))
+after(async () => {
+  if (!server) return
+
+  await new Promise((resolve, reject) => {
+    server.close(error => error ? reject(error) : resolve())
+  })
 })
 
 test('GET returns contacts', async () => {

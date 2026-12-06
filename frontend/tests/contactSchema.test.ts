@@ -1,4 +1,5 @@
-import { test, expect } from 'vitest'
+import { expect, test } from 'vitest'
+
 import { contactSchema } from '../src/schemas/contactSchema'
 
 const validContact = {

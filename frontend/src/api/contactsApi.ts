@@ -1,5 +1,5 @@
-import type { Contact } from '../types/contact'
 import type { ContactFormData } from '../schemas/contactSchema'
+import type { Contact } from '../types/contact'
 
 export async function getContacts(): Promise<Contact[]> {
   const response = await fetch('/api/contacts')

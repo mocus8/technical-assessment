@@ -1,6 +1,6 @@
-import { useState, useEffect, useRef } from 'react'
-import { CONTACT_STATUSES } from '../types/contact'
-import type { ContactStatus } from '../types/contact'
+import { useEffect, useRef, useState } from 'react'
+
+import { CONTACT_STATUSES, type ContactStatus } from '../types/contact'
 
 type StatusSelectProps = {
   readonly value: ContactStatus | ''
@@ -26,7 +26,7 @@ function StatusSelect({ value, showAll = true, onChange }: StatusSelectProps) {
 
   useEffect(() => {
     if (!isOpen) return
-  
+
     function handleOutsideClick(event: PointerEvent) {
       if (
         event.target instanceof Node &&
@@ -36,9 +36,9 @@ function StatusSelect({ value, showAll = true, onChange }: StatusSelectProps) {
         setSearch('')
       }
     }
-  
+
     document.addEventListener('pointerdown', handleOutsideClick)
-  
+
     return () => {
       document.removeEventListener('pointerdown', handleOutsideClick)
     }
@@ -50,7 +50,7 @@ function StatusSelect({ value, showAll = true, onChange }: StatusSelectProps) {
         type="button"
         className="status-pill"
         onClick={() => {
-          setIsOpen(!isOpen)
+          setIsOpen(current => !current)
           setSearch('')
         }}
         aria-expanded={isOpen}
@@ -63,18 +63,18 @@ function StatusSelect({ value, showAll = true, onChange }: StatusSelectProps) {
         <div className="status-options">
           {CONTACT_STATUSES.length > 8 && (
             <input
-                type="search"
-                placeholder="Поиск статуса"
-                value={search}
-                onChange={event => setSearch(event.target.value)}
+              type="search"
+              placeholder="Поиск статуса"
+              value={search}
+              onChange={event => setSearch(event.target.value)}
             />
-           )}
+          )}
 
-            {showAll && (
-                <button type="button" onClick={() => handleSelect('')}>
-                Все
-                </button>
-            )}
+          {showAll && (
+            <button type="button" onClick={() => handleSelect('')}>
+              Все
+            </button>
+          )}
 
           {filteredStatuses.map(status => (
             <button

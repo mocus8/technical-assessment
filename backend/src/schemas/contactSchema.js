@@ -1,4 +1,5 @@
 import { z } from 'zod'
+
 import { CONTACT_STATUSES } from '../../../shared/contactStatuses.mts'
 
 export const contactSchema = z.object({
@@ -10,3 +11,9 @@ export const contactSchema = z.object({
   ),
   status: z.enum(CONTACT_STATUSES),
 })
+
+export const createContactSchema = contactSchema.extend({
+  email: contactSchema.shape.email.default(''),
+})
+
+export const updateContactSchema = contactSchema.partial()

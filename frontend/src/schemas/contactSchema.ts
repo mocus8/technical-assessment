@@ -1,4 +1,5 @@
 import { z } from 'zod'
+
 import { CONTACT_STATUSES } from '../types/contact'
 
 export const contactSchema = z.object({
@@ -12,10 +13,10 @@ export const contactSchema = z.object({
 })
 
 export const contactDraftSchema = z.object({
-    fullName: z.string(),
-    company: z.string(),
-    email: z.string(),
-    status: z.enum(CONTACT_STATUSES),
-  })
+  fullName: z.string(),
+  company: z.string(),
+  email: z.string(),
+  status: z.enum(CONTACT_STATUSES),
+})
 
 export type ContactFormData = z.infer<typeof contactSchema>
