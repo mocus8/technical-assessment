@@ -118,6 +118,7 @@ function App() {
             {sortedContacts.map((contact, index) => (
               <tr
                 key={contact.id}
+                className={selectedContact?.id === contact.id ? 'selected-row' : ''}
                 onClick={() => setSelectedContact(contact)}
               >
                 <td>{index + 1}</td>

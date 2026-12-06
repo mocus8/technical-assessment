@@ -54,6 +54,10 @@
   cursor: pointer;
 }
 
+.contacts-table tbody tr.selected-row {
+  background: #e2e8f0;
+}
+
 .column-header {
   display: flex;
   flex-direction: column;
@@ -116,11 +120,20 @@ button {
 }
 
 .status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   background: #f5f6f8;
   color: #333;
   font-size: 12px;
   padding: 4px 12px;
   border-radius: 20px;
+}
+
+.pill-arrow {
+  width: 7px;
+  height: 7px;
+  color: #222;
 }
 
 .status-options {
@@ -134,6 +147,9 @@ button {
   box-shadow: 0 4px 12px #00000015;
   padding: 4px;
   z-index: 10;
+  width: 180px;
+  max-height: 250px;
+  overflow-y: auto;
 }
 
 .status-options button {

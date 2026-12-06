@@ -32,7 +32,8 @@ function StatusSelect({ value, onChange }: StatusSelectProps) {
         }}
         aria-expanded={isOpen}
       >
-        {value || 'Все'} ▾
+        <span>{value || 'Все'}</span>
+        <span className={`sort-arrow pill-arrow ${isOpen ? 'asc' : 'desc'}`} />
       </button>
 
       {isOpen && (
